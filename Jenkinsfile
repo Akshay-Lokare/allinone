@@ -7,11 +7,6 @@ pipeline {
             choices: ['DEV', 'TEST', 'PROD'],
             description: 'Select deployment environment'
         )
-        booleanParam(
-            name: 'RUNTEST',
-            defaultValue: false,
-            description: 'Run additional tests'
-        )
     }
 
     stages {
