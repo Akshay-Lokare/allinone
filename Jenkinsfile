@@ -3,7 +3,7 @@ pipeline {
     stages {
         choice (
             name: "Environment"
-            choicies: [ 'DEV', 'TEST', 'PROD' ]
+            choices: [ 'DEV', 'TEST', 'PROD' ]
             description: "Select deployment environment"
         )
         stage("Build") {
