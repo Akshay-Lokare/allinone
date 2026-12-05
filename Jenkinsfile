@@ -1,60 +1,73 @@
 pipeline {
     agent any
-    stages {
-        choice (
-            name: "Environment"
-            choices: [ 'DEV', 'TEST', 'PROD' ]
-            description: "Select deployment environment"
+
+    parameters {
+        choice(
+            name: 'ENVIRONMENT',
+            choices: ['DEV', 'TEST', 'PROD'],
+            description: 'Select deployment environment'
         )
-        stage("Build") {
+        booleanParam(
+            name: 'RUNTEST',
+            defaultValue: false,
+            description: 'Run additional tests'
+        )
+    }
+
+    stages {
+        stage('Build') {
             steps {
-                echo "Building"
+                echo 'Building'
             }
         }
-        stage("Test") {
-            steps{
-                echo "Testing"
+
+        stage('Test') {
+            steps {
+                echo 'Testing'
             }
         }
-        stage("Deploy to Dev") {
-            where {
+
+        stage('Deploy to Dev') {
+            when {
                 expression {
-                    params.environment == 'DEV'
+                    params.ENVIRONMENT == 'DEV'
                 }
             }
             steps {
-                echo "Deploying the Dev"
+                echo 'Deploying to Dev'
             }
         }
-        stage("Testing"){
-            where{
-                expression{
+
+        stage('Testing') {
+            when {
+                expression {
                     params.RUNTEST == true
                 }
             }
             steps {
-                echo "Testing"
+                echo 'Testing'
             }
         }
-        stage("Deploy to Prod") {
-            where {
+
+        stage('Deploy to Prod') {
+            when {
                 expression {
-                    params.environment == 'PROD'
+                    params.ENVIRONMENT == 'PROD'
                 }
             }
             steps {
-                input message: "Approve or Delete"
-                ok: 'Approve'
-                echo "Prod release"
+                input message: 'Approve or Delete', ok: 'Approve'
+                echo 'Prod release'
             }
         }
     }
+
     post {
         success {
-            echo "Pipeline created successfully"
+            echo 'Pipeline created successfully'
         }
         failure {
-            echo "Failed"
+            echo 'Failed'
         }
     }
 }
